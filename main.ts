@@ -1,14 +1,7 @@
-// Longest palindromic substring length for every input line.
-//
-// Bytes are compared exactly as they appear: letter case, spaces and
-// punctuation are all ordinary characters, and no sentinel characters
-// are inserted into a line.  The mechanism is shape-adaptive dispatch.
-// A short line, or a longer line whose sampled bytes show little
-// repetition, is solved by expanding around centres under a budget of
-// successful comparisons.  A repetitive or periodic line goes straight
-// to linear odd/even radii over the raw bytes, and so does any line
-// whose expansion budget runs out.  Both branches are exact, so the
-// dispatch only decides how the answer is found, never what it is.
+// Longest palindromic substring length per line, bytes exact, no
+// sentinels. Shape-adaptive dispatch: budgeted centre expansion for
+// ordinary lines, linear odd/even radii for repetitive ones and as
+// the budget fallback. Both branches are exact.
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -62,10 +55,8 @@ function radiiAnswer(buf: Buffer, start: number, end: number): number {
   return best;
 }
 
-// Centre expansion, middle centres first so a long palindrome is found
-// early and the potential-length prune can skip most remaining centres.
-// `budget` bounds successful comparisons; returns -1 if it runs out, in
-// which case the caller falls back to the radii branch.
+// Centre expansion, middle first for early pruning. Budget bounds
+// successful comparisons; -1 means fall back to radii.
 function expansionAnswer(
   buf: Buffer,
   start: number,
@@ -112,18 +103,9 @@ function expansionAnswer(
   return best;
 }
 
-// Repetition probe: sample positions across the line and count how
-// often a byte repeats at lag 1..4.  All-same and short-period lines
-// score high and belong in the linear branch; ordinary text scores low
-// and expands cheaply.
-// 64 sampled positions (256 lag comparisons) keep the probe's verdict
-// steady on lines where a short pattern covers only part of the line,
-// at a cost that is still negligible next to either branch.
+// Repetition probe at lags 1..4. Period-3/4 lines score 0.25, so
+// the 0.22 threshold routes them to radii directly.
 const PROBE_SAMPLES = 64;
-// A period-3 or period-4 line matches at exactly one of the four lags,
-// scoring 0.25; the threshold sits below that so those lines take the
-// linear branch directly instead of spending the expansion budget
-// first.  Ordinary text over a wider alphabet scores far lower.
 const PROBE_THRESHOLD = 0.22;
 
 function looksRepetitive(buf: Buffer, start: number, end: number): boolean {
