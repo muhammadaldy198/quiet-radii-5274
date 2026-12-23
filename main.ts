@@ -2,7 +2,8 @@
 // radii on an interleaved transform: separator bytes (value 1,
 // outside printable ASCII) between every byte, distinct boundary
 // bytes 0 and 2, so odd/even cases collapse into one pass and the
-// radius at a centre is exactly the palindrome length there.
+// radius at a centre is exactly the palindrome length there, and
+// a whole-line palindrome exits as soon as its radius is seen.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
